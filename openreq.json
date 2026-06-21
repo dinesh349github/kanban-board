@@ -1,0 +1,1 @@
+﻿{"model":"openai/gpt-oss-120b","messages":[{"role":"system","content":"You are a helpful Kanban project assistant."},{"role":"user","content":"Test connectivity"}],"temperature":0.3,"max_tokens":100}

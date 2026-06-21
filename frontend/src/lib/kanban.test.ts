@@ -1,4 +1,4 @@
-import { moveCard, type Column } from "@/lib/kanban";
+import { applySuggestedUpdates, moveCard, type Column } from "@/lib/kanban";
 
 describe("moveCard", () => {
   const baseColumns: Column[] = [
@@ -21,5 +21,36 @@ describe("moveCard", () => {
     const result = moveCard(baseColumns, "card-1", "col-b");
     expect(result[0].cardIds).toEqual(["card-2"]);
     expect(result[1].cardIds).toEqual(["card-3", "card-1"]);
+  });
+});
+
+describe("applySuggestedUpdates", () => {
+  it("moves a card and creates a new card", () => {
+    const board = {
+      columns: [
+        { id: "col-backlog", title: "Backlog", cardIds: ["card-1"] },
+        { id: "col-progress", title: "In Progress", cardIds: [] },
+      ],
+      cards: {
+        "card-1": { id: "card-1", title: "Task 1", details: "Detail" },
+      },
+    };
+
+    const updated = applySuggestedUpdates(board, [
+      { op: "move", cardId: "card-1", toColumnId: "col-progress", position: 0 },
+      {
+        op: "create",
+        card: {
+          id: "mock-card",
+          title: "Investigate AI connectivity",
+          details: "Check DNS and API endpoint configuration for OpenRouter.",
+        },
+        toColumnId: "col-backlog",
+      },
+    ]);
+
+    expect(updated.columns[0].cardIds).toEqual(["mock-card"]);
+    expect(updated.columns[1].cardIds).toEqual(["card-1"]);
+    expect(updated.cards["mock-card"].title).toBe("Investigate AI connectivity");
   });
 });

@@ -15,6 +15,19 @@ export type BoardData = {
   cards: Record<string, Card>;
 };
 
+export type SuggestedUpdate =
+  | {
+      op: "move";
+      cardId: string;
+      toColumnId: string;
+      position?: number;
+    }
+  | {
+      op: "create";
+      card: Card;
+      toColumnId: string;
+    };
+
 export const initialData: BoardData = {
   columns: [
     { id: "col-backlog", title: "Backlog", cardIds: ["card-1", "card-2"] },
@@ -165,4 +178,51 @@ export const createId = (prefix: string) => {
   const randomPart = Math.random().toString(36).slice(2, 8);
   const timePart = Date.now().toString(36);
   return `${prefix}-${randomPart}${timePart}`;
+};
+
+export const applySuggestedUpdates = (
+  board: BoardData,
+  updates: SuggestedUpdate[]
+): BoardData => {
+  const updatedBoard: BoardData = {
+    columns: board.columns.map((column) => ({
+      ...column,
+      cardIds: [...column.cardIds],
+    })),
+    cards: { ...board.cards },
+  };
+
+  for (const update of updates) {
+    if (update.op === "move") {
+      const { cardId, toColumnId, position } = update;
+      for (const column of updatedBoard.columns) {
+        const index = column.cardIds.indexOf(cardId);
+        if (index !== -1) {
+          column.cardIds.splice(index, 1);
+          break;
+        }
+      }
+
+      const targetColumn = updatedBoard.columns.find(
+        (column) => column.id === toColumnId
+      );
+      if (targetColumn) {
+        const insertAt =
+          typeof position === "number"
+            ? Math.max(0, Math.min(position, targetColumn.cardIds.length))
+            : targetColumn.cardIds.length;
+        targetColumn.cardIds.splice(insertAt, 0, cardId);
+      }
+    } else if (update.op === "create") {
+      updatedBoard.cards[update.card.id] = update.card;
+      const targetColumn = updatedBoard.columns.find(
+        (column) => column.id === update.toColumnId
+      );
+      if (targetColumn) {
+        targetColumn.cardIds.push(update.card.id);
+      }
+    }
+  }
+
+  return updatedBoard;
 };

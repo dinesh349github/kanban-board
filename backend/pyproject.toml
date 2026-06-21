@@ -1,0 +1,19 @@
+[project]
+name = "pm-backend"
+version = "0.1.0"
+description = "Project Management MVP backend"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.109.0",
+  "uvicorn[standard]>=0.24.0",
+  "httpx>=0.24.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0.0", "wheel"]
+build-backend = "setuptools.build_meta"

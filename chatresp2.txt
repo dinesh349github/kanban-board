@@ -1,0 +1,7 @@
+HTTP/1.1 200 OK
+date: Fri, 12 Jun 2026 03:56:09 GMT
+server: uvicorn
+content-length: 247
+content-type: application/json
+
+{"reply":"I couldn't reach the AI service just now. Here's a quick suggestion based on the board: prioritize items in 'Backlog' that have clear acceptance criteria, move blockers to 'Review', and consider breaking large cards into smaller tasks."}

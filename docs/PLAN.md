@@ -1,37 +1,143 @@
-# High level steps for project
+﻿# Project Plan
 
-Part 1: Plan
+## Current state
 
-Enrich this document to plan out each of these parts in detail, with substeps listed out as a checklist to be checked off by the agent, and with tests and success critieria for each. Also create an AGENTS.md file inside the frontend directory that describes the existing code there. Ensure the user checks and approves the plan.
+- Frontend and backend are integrated.
+- `frontend/src/app/page.tsx` supports login/logout, board loading, board save, and AI chat.
+- `backend/main.py` provides FastAPI routes for auth, board retrieval/update, and AI chat.
+- Login is hardcoded to `user` / `password`.
+- Session state is currently stored in memory instead of SQLite.
+- AI chat calls OpenRouter with `openai/gpt-oss-120b`.
+- Docker packaging and database persistence still require finalization.
 
-Part 2: Scaffolding
+## Part 1: Confirm the plan and document current work
 
-Set up the Docker infrastructure, the backend in backend/ with FastAPI, and write the start and stop scripts in the scripts/ directory. This should serve example static HTML to confirm that a 'hello world' example works running locally and also make an API call.
+- [x] Document current frontend architecture.
+- [x] Document current backend status.
+- [x] Confirm the plan with the user.
 
-Part 3: Add in Frontend
+Success criteria
 
-Now update so that the frontend is statically built and served, so that the app has the demo Kanban board displayed at /. Comprehensive unit and integration tests.
+- Existing state is documented clearly.
+- User has approved the plan.
 
-Part 4: Add in a fake user sign in experience
+## Part 2: Backend scaffolding and auth
 
-Now update so that on first hitting /, you need to log in with dummy credentials ("user", "password") in order to see the Kanban, and you can log out. Comprehensive tests.
+- [x] Add a minimal FastAPI backend in `backend/`.
+- [ ] Finish Docker packaging and container run scripts.
+- [x] Add a health route and a static frontend mount.
+- [x] Verify that `GET /health` succeeds.
 
-Part 5: Database modeling
+Success criteria
 
-Now propose a database schema for the Kanban, saving it as JSON. Document the database approach in docs/ and get user sign off.
+- `backend/main.py` starts a FastAPI app.
+- `GET /health` returns OK.
+- Static frontend asset serving is wired.
 
-Part 6: Backend
+## Part 3: Frontend static site integration
 
-Now add API routes to allow the backend to read and change the Kanban for a given user; test this thoroughly with backend unit tests. The database should be created if it doesn't exist.
+- [x] Build the frontend and serve it from the backend.
+- [x] Confirm the Kanban demo loads at `/` when authenticated.
+- [x] Preserve existing UI behavior and styling.
 
-Part 7: Frontend + Backend
+Success criteria
 
-Now have the frontend actually use the backend API, so that the app is a proper persistent Kanban board. Test very throughly.
+- Browser requests to `/` return the built frontend.
+- Board UI works after sign in.
 
-Part 8: AI connectivity
+## Part 4: Login and session flow
 
-Now allow the backend to make an AI call via OpenRouter. Test connectivity with a simple "2+2" test and ensure the AI call is working.
+- [x] Add a login screen for unauthenticated users.
+- [x] Use fixed credentials: `user` / `password`.
+- [x] Add logout support.
+- [ ] Persist session state across server restarts.
 
-Part 9: Now extend the backend call so that it always calls the AI with the JSON of the Kanban board, plus the user's question (and conversation history). The AI should respond with Structured Outputs that includes the response to the user and optionaly an update to the Kanban. Test thoroughly.
+Success criteria
 
-Part 10: Now add a beautiful sidebar widget to the UI supporting full AI chat, and allowing the LLM (as it determines) to update the Kanban based on its Structured Outputs. If the AI updates the Kanban, then the UI should refresh automatically.
+- Unauthenticated users cannot access the board.
+- Login and logout work reliably.
+
+## Part 5: Persistence and database modeling
+
+- [ ] Design a SQLite schema for users, boards, columns, cards, and chat history.
+- [ ] Store the Kanban board as JSON.
+- [ ] Document the schema in `docs/`.
+- [ ] Ensure the database is created automatically if missing.
+
+Success criteria
+
+- Schema is documented.
+- Backend persists state in SQLite instead of memory.
+
+## Part 6: API routes and backend tests
+
+- [x] Add auth endpoints for login and session validation.
+- [x] Add routes to read and update the authenticated user's board.
+- [ ] Add backend unit tests for routes and persistence.
+
+Success criteria
+
+- Backend can return and update board data for a user.
+- Tests verify API behavior.
+
+## Part 7: Frontend/backend integration
+
+- [x] Replace local-only board state with API-backed fetches.
+- [x] Send card operations and board updates to the backend.
+- [ ] Ensure changes persist across refresh and server restart.
+- [ ] Add integration tests for full frontend/backend flow.
+
+Success criteria
+
+- Board state persists through the backend.
+- Frontend uses backend endpoints.
+
+## Part 8: AI chat integration
+
+- [x] Add OpenRouter integration in the backend.
+- [x] Add a backend route for AI chat.
+- [ ] Add tests for AI connectivity.
+
+Success criteria
+
+- Backend calls OpenRouter successfully.
+- Chat responses return valid assistant text.
+
+## Part 9: AI board-aware assistance
+
+- [x] Send the serialized board and user prompt to the AI.
+- [ ] Parse structured responses with optional board updates.
+- [ ] Apply valid board updates on the backend.
+- [ ] Add tests for structured output handling.
+
+Success criteria
+
+- AI can respond based on the current board.
+- Backend can apply board updates from AI safely.
+
+## Part 10: AI chat sidebar
+
+- [x] Add a UI sidebar for AI chat.
+- [x] Show chat history and allow user prompts.
+- [ ] Refresh the board when AI suggests updates.
+- [ ] Add UI tests for chat and board refresh.
+
+Success criteria
+
+- Users can chat with AI.
+- The board interface remains responsive.
+
+## Next sprint
+
+- Finalize Docker packaging and `scripts/` start/run helpers.
+- Implement SQLite persistence for users, boards, and chat history.
+- Add backend tests for auth, board persistence, and AI chat.
+- Add integration tests that cover login, board fetch/save, and chat.
+ - Add an `AI_FALLBACK` environment flag to the backend to control whether a canned AI reply
+	 is returned when the external AI service is unreachable (useful for local demos).
+ - Add an `AI_MOCK` environment flag to the backend to return structured mock suggestions
+   (e.g., `suggested_updates`) for frontend integration testing.
+
+- Use Vitest for frontend unit tests.
+- Use Playwright for end-to-end tests.
+- Use pytest for backend tests once FastAPI is added.

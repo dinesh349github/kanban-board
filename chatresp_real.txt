@@ -1,0 +1,7 @@
+HTTP/1.1 200 OK
+date: Fri, 12 Jun 2026 04:36:27 GMT
+server: uvicorn
+content-length: 441
+content-type: application/json
+
+{"reply":"I’m here to help you with anything related to your Kanban board—reviewing cards, moving items between columns, planning next steps, and so on.  \n\nIf you were looking to test a different feature (e.g., an OpenRouter integration), I don’t have the ability to run that kind of test directly from here. Let me know how I can assist with your board instead, or feel free to give me more details about what you’d like to try!"}

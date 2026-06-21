@@ -1,0 +1,15 @@
+frontend/node_modules
+frontend/.next
+frontend/out
+backend/__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.swp
+.env
+.git
+.gitignore
+node_modules
+npm-debug.log
+.DS_Store
